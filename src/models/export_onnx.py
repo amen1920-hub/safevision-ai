@@ -6,8 +6,10 @@ standardise pour une inference optimisee via ONNX Runtime.
 
 Usage :
     python src/models/export_onnx.py
+    python src/models/export_onnx.py --model models/pipeline/best.pt --imgsz 640 --opset 12
 """
 
+import argparse
 from pathlib import Path
 from ultralytics import YOLO
 
@@ -16,16 +18,24 @@ MODEL_PATH = PROJECT_ROOT / "models" / "safevision_yolov8s_v1.pt"
 
 
 def main():
-    print(f"Chargement du modele : {MODEL_PATH}")
-    model = YOLO(str(MODEL_PATH))
+    parser = argparse.ArgumentParser(description="Export ONNX")
+    parser.add_argument(
+        "--model", type=Path, default=MODEL_PATH, help="poids .pt a exporter"
+    )
+    parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--opset", type=int, default=12)
+    args = parser.parse_args()
+
+    print(f"Chargement du modele : {args.model}")
+    model = YOLO(str(args.model))
 
     print("Export vers ONNX en cours...")
     onnx_path = model.export(
         format="onnx",
-        imgsz=640,
+        imgsz=args.imgsz,
         dynamic=False,  # taille d'entree fixe -> plus rapide et plus simple pour l'API
         simplify=True,  # simplifie le graphe ONNX (optimisation)
-        opset=12,
+        opset=args.opset,
     )
 
     print("=" * 60)

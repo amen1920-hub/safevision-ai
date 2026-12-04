@@ -14,8 +14,11 @@ avant un entrainement :
 
 Usage :
     python src/data/dataset.py
+    python src/data/dataset.py --report reports/pipeline/data_check.json
 """
 
+import argparse
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -120,5 +123,33 @@ def run_checks(root: Path | None = None) -> bool:
     return ok
 
 
+def write_report(path: Path, root: Path | None = None) -> None:
+    """Ecrit un resume JSON (suivi par DVC comme metrique du pipeline)."""
+    root = root or PROCESSED_DIR
+    names = load_class_names(root / "data.yaml")
+    stats = {split: split_stats(split, root) for split in SPLITS}
+    report = {
+        "valid": not find_leaks(stats)
+        and all(s["images"] and not s["missing_labels"] for s in stats.values()),
+        "leaks": len(find_leaks(stats)),
+        "images": {split: len(s["images"]) for split, s in stats.items()},
+        "objects": {split: sum(s["instances"].values()) for split, s in stats.items()},
+        "objects_per_class": {
+            name: {split: stats[split]["instances"][i] for split in SPLITS}
+            for i, name in enumerate(names)
+        },
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    sys.exit(0 if run_checks() else 1)
+    parser = argparse.ArgumentParser(description="Verification du jeu de donnees")
+    parser.add_argument(
+        "--report", type=Path, default=None, help="ecrit un resume JSON"
+    )
+    cli = parser.parse_args()
+    valid = run_checks()
+    if cli.report is not None:
+        write_report(cli.report)
+    sys.exit(0 if valid else 1)

@@ -15,8 +15,14 @@ endroit ou les lire.
 
 from pathlib import Path
 
+import yaml
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_YAML = PROJECT_ROOT / "data" / "processed" / "data.yaml"
+PARAMS_FILE = PROJECT_ROOT / "params.yaml"
+
+# Reglages de params.yaml (section "train") qui remplacent ceux du modele
+PARAM_KEYS = ("epochs", "batch", "imgsz", "patience", "seed", "workers")
 
 MODEL_CONFIGS = {
     "baseline": {
@@ -63,8 +69,19 @@ def get_config(name: str) -> dict:
     return MODEL_CONFIGS[name]
 
 
-def get_train_args(name: str, run_name: str | None = None) -> dict:
-    """Arguments complets passes a model.train() (donnees, dossier, nom du run...)."""
+def load_params() -> dict:
+    """Lit params.yaml (reglages du pipeline DVC)."""
+    with open(PARAMS_FILE, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def get_train_args(
+    name: str, run_name: str | None = None, overrides: dict | None = None
+) -> dict:
+    """Arguments complets passes a model.train() (donnees, dossier, nom du run...).
+
+    overrides : valeurs qui remplacent celles du modele (ex. venues de params.yaml).
+    """
     config = get_config(name)
     return {
         "data": str(DATA_YAML),
@@ -73,6 +90,7 @@ def get_train_args(name: str, run_name: str | None = None) -> dict:
         "exist_ok": True,
         "verbose": True,
         **config["train_args"],
+        **(overrides or {}),
     }
 
 

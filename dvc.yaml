@@ -1,0 +1,60 @@
+# Pipeline reproductible : verification des donnees -> entrainement -> evaluation -> export.
+#
+# La preparation des donnees (filter_classes.py puis split_by_scene.py) n'est PAS une etape
+# du pipeline : data/processed est fige par data/processed.dvc. Relancer la preparation
+# pourrait changer le decoupage train/valid/test et rendrait les resultats deja publies
+# non comparables.
+#
+#   dvc dag                          schema du pipeline
+#   dvc repro --dry                  etapes qui seraient executees
+#   dvc exp run -S train.epochs=1    essai rapide sans modifier params.yaml
+#   dvc metrics show                 metriques des etapes
+
+stages:
+  check_data:
+    cmd: python src/data/dataset.py --report reports/pipeline/data_check.json
+    deps:
+      - data/processed
+      - src/data/dataset.py
+    metrics:
+      - reports/pipeline/data_check.json:
+          cache: false
+
+  train:
+    cmd: python src/models/train.py --use-params --output models/pipeline/best.pt
+    deps:
+      - data/processed
+      - src/models/train.py
+      - src/models/architecture.py
+      - reports/pipeline/data_check.json
+    params:
+      - train
+    outs:
+      - models/pipeline/best.pt
+
+  evaluate:
+    cmd: >-
+      python src/models/evaluate_best.py --model models/pipeline/best.pt
+      --split ${evaluate.split} --imgsz ${evaluate.imgsz}
+      --out reports/pipeline/metrics.json
+    deps:
+      - models/pipeline/best.pt
+      - data/processed
+      - src/models/evaluate_best.py
+    params:
+      - evaluate
+    metrics:
+      - reports/pipeline/metrics.json:
+          cache: false
+
+  export_onnx:
+    cmd: >-
+      python src/models/export_onnx.py --model models/pipeline/best.pt
+      --imgsz ${export.imgsz} --opset ${export.opset}
+    deps:
+      - models/pipeline/best.pt
+      - src/models/export_onnx.py
+    params:
+      - export
+    outs:
+      - models/pipeline/best.onnx
