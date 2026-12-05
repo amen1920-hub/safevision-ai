@@ -31,10 +31,13 @@ COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    MODEL_PATH=/models/safevision_yolov8s_v1.onnx
+    MODEL_PATH=/models/safevision_yolov8s_v1.onnx \
+    PREDICTION_LOG_PATH=/logs/predictions.jsonl
 
 # Utilisateur non-root (bonne pratique de securite)
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser \
+    && mkdir -p /logs \
+    && chown appuser /logs
 
 WORKDIR /app
 COPY app ./app

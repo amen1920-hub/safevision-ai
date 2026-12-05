@@ -8,6 +8,8 @@ services:
     volumes:
       # Le modele ONNX n'est pas dans Git : il est recupere avec 'dvc pull' puis monte ici
       - ./models:/models:ro
+      # Journal des predictions (une ligne JSON par image), lu par le rapport de derive
+      - ./logs:/logs
 
   frontend:
     build:

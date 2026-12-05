@@ -21,8 +21,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app.inference import InferenceEngine
+from app.monitoring import MODEL_LOADED, count_error, record_prediction
 from app.schemas import (
     HealthResponse,
     ModelMetadataResponse,
@@ -44,6 +46,7 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"ATTENTION : echec du chargement du modele au demarrage : {e}")
         engine = None
+    MODEL_LOADED.set(1 if engine is not None and engine.is_loaded else 0)
     yield
     # (rien a nettoyer a l'arret)
 
@@ -78,9 +81,14 @@ def _validate_and_open_image(file_bytes: bytes) -> Image.Image:
         image = Image.open(io.BytesIO(file_bytes)).convert("RGB")
         return image
     except (UnidentifiedImageError, OSError):
+        count_error("invalid_image")
         raise HTTPException(
             status_code=400, detail="Le fichier fourni n'est pas une image valide."
         )
+
+
+def _model_version() -> str:
+    return engine.get_metadata()["version"] if engine is not None else "unknown"
 
 
 def _ensure_model_loaded():
@@ -129,6 +137,7 @@ async def predict(file: UploadFile = File(...)):
 
     file_bytes = await file.read()
     if not file_bytes:
+        count_error("empty_file")
         raise HTTPException(status_code=400, detail="Fichier vide.")
 
     image = await run_in_threadpool(_validate_and_open_image, file_bytes)
@@ -138,7 +147,10 @@ async def predict(file: UploadFile = File(...)):
         # pour que l'API reste reactive pendant qu'elle tourne.
         result = await run_in_threadpool(engine.predict, image)
     except Exception as e:
+        count_error("inference")
         raise HTTPException(status_code=500, detail=f"Erreur pendant l'inference : {e}")
+
+    await run_in_threadpool(record_prediction, image, result, _model_version())
 
     return PredictResponse(
         detections=result["detections"],
@@ -160,6 +172,7 @@ async def predict_visualize(file: UploadFile = File(...)):
 
     file_bytes = await file.read()
     if not file_bytes:
+        count_error("empty_file")
         raise HTTPException(status_code=400, detail="Fichier vide.")
 
     image = await run_in_threadpool(_validate_and_open_image, file_bytes)
@@ -170,9 +183,22 @@ async def predict_visualize(file: UploadFile = File(...)):
             engine.get_annotated_image_bytes, result["raw_result"]
         )
     except Exception as e:
+        count_error("inference")
         raise HTTPException(status_code=500, detail=f"Erreur pendant l'inference : {e}")
 
+    await run_in_threadpool(record_prediction, image, result, _model_version())
+
     return Response(content=annotated_bytes, media_type="image/jpeg")
+
+
+# ------------------------------------------------------------------
+# GET /metrics (lu par Prometheus)
+# ------------------------------------------------------------------
+
+
+@app.get("/metrics", include_in_schema=False)
+async def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 # ------------------------------------------------------------------
