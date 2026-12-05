@@ -1,0 +1,61 @@
+{
+  "valid": true,
+  "leaks": 0,
+  "images": {
+    "train": 441,
+    "valid": 55,
+    "test": 55
+  },
+  "objects": {
+    "train": 3603,
+    "valid": 408,
+    "test": 708
+  },
+  "objects_per_class": {
+    "Person": {
+      "train": 938,
+      "valid": 105,
+      "test": 105
+    },
+    "Hardhat": {
+      "train": 459,
+      "valid": 61,
+      "test": 54
+    },
+    "NO-Hardhat": {
+      "train": 344,
+      "valid": 32,
+      "test": 26
+    },
+    "Safety Vest": {
+      "train": 343,
+      "valid": 46,
+      "test": 35
+    },
+    "NO-Safety Vest": {
+      "train": 480,
+      "valid": 45,
+      "test": 57
+    },
+    "Mask": {
+      "train": 162,
+      "valid": 29,
+      "test": 11
+    },
+    "NO-Mask": {
+      "train": 389,
+      "valid": 44,
+      "test": 58
+    },
+    "Gloves": {
+      "train": 216,
+      "valid": 34,
+      "test": 46
+    },
+    "Safety Cone": {
+      "train": 272,
+      "valid": 12,
+      "test": 316
+    }
+  }
+}

@@ -1,0 +1,104 @@
+schema: '2.0'
+stages:
+  check_data:
+    cmd: python src/data/dataset.py --report reports/pipeline/data_check.json
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 03dce68d6a4e75f391edb139fd5c6616.dir
+      size: 68695970
+      nfiles: 1106
+    - path: src/data/dataset.py
+      hash: md5
+      md5: 3860c85c6adf42e6a7774acc381f1e97
+      size: 5726
+    outs:
+    - path: reports/pipeline/data_check.json
+      hash: md5
+      md5: 4078d4878f68d1c24b035026cf54b7f4
+      size: 1000
+  train:
+    cmd: python src/models/train.py --use-params --output 
+      models/pipeline/best.pt
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 03dce68d6a4e75f391edb139fd5c6616.dir
+      size: 68695970
+      nfiles: 1106
+    - path: reports/pipeline/data_check.json
+      hash: md5
+      md5: 4078d4878f68d1c24b035026cf54b7f4
+      size: 1000
+    - path: src/models/architecture.py
+      hash: md5
+      md5: 7ebb98e5ade13272e3d85da7173a9244
+      size: 3371
+    - path: src/models/train.py
+      hash: md5
+      md5: 6deeb8e6a1306e1452278dae0c7d37c4
+      size: 3476
+    params:
+      params.yaml:
+        train:
+          model: advanced
+          epochs: 80
+          batch: 4
+          imgsz: 640
+          patience: 20
+          seed: 42
+          workers: 4
+    outs:
+    - path: models/pipeline/best.pt
+      hash: md5
+      md5: 06a686e26572b149c548d65fe2d301e6
+      size: 22528419
+  evaluate:
+    cmd: python src/models/evaluate_best.py --model models/pipeline/best.pt 
+      --split test --imgsz 640 --out reports/pipeline/metrics.json
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 03dce68d6a4e75f391edb139fd5c6616.dir
+      size: 68695970
+      nfiles: 1106
+    - path: models/pipeline/best.pt
+      hash: md5
+      md5: 06a686e26572b149c548d65fe2d301e6
+      size: 22528419
+    - path: src/models/evaluate_best.py
+      hash: md5
+      md5: f03df237a1607ec8f13231e4edf62d0e
+      size: 2621
+    params:
+      params.yaml:
+        evaluate:
+          split: test
+          imgsz: 640
+    outs:
+    - path: reports/pipeline/metrics.json
+      hash: md5
+      md5: 27abecb796144a94caa3d85f7c932ff2
+      size: 111
+  export_onnx:
+    cmd: python src/models/export_onnx.py --model models/pipeline/best.pt 
+      --imgsz 640 --opset 12
+    deps:
+    - path: models/pipeline/best.pt
+      hash: md5
+      md5: 06a686e26572b149c548d65fe2d301e6
+      size: 22528419
+    - path: src/models/export_onnx.py
+      hash: md5
+      md5: b27e61d49b2f1517223f7dcc79c72f3d
+      size: 1375
+    params:
+      params.yaml:
+        export:
+          imgsz: 640
+          opset: 12
+    outs:
+    - path: models/pipeline/best.onnx
+      hash: md5
+      md5: 6058601ccc43172cbc302bd60f7411bb
+      size: 44759026
