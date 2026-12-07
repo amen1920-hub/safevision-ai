@@ -1,0 +1,4 @@
+# Environnement SEPARE pour le rapport de derive (evite de modifier les bibliotheques
+# partagees avec MLflow et Ultralytics). Voir le README.
+evidently==0.7.23
+pandas<3

@@ -50,3 +50,5 @@ yolov8s.pt
 # Local environment
 .env
 logs/
+venv-monitoring/
+reports/monitoring/drift_report.html

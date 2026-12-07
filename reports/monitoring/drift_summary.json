@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-12-07T17:03:37+00:00",
+  "n_reference": 110,
+  "n_current": 40,
+  "drift_share_threshold": 0.5,
+  "status": "drift",
+  "drifted_columns": [
+    "brightness",
+    "width",
+    "height"
+  ],
+  "drift_share": 0.5
+}
