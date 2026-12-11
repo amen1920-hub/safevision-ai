@@ -1,0 +1,35 @@
+# Regles d'alerte visibles dans Prometheus (http://localhost:9090/alerts).
+groups:
+  - name: safevision
+    rules:
+      - alert: ModeleNonCharge
+        expr: safevision_model_loaded == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Le modele n'est pas charge : l'API repond 503"
+
+      - alert: LatenceInferenceElevee
+        expr: histogram_quantile(0.95, sum(rate(safevision_inference_seconds_bucket[2m])) by (le)) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95 % des inferences depassent 1 seconde"
+
+      - alert: ErreursDePrediction
+        expr: sum(rate(safevision_prediction_errors_total[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Plus d'une requete en erreur toutes les 10 secondes"
+
+      - alert: APIInjoignable
+        expr: up{job="safevision-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus ne joint plus l'API"

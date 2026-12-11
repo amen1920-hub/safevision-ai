@@ -52,3 +52,5 @@ yolov8s.pt
 logs/
 venv-monitoring/
 reports/monitoring/drift_report.html
+venv-monitoring/
+reports/monitoring/drift_report.html

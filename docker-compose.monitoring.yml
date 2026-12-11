@@ -1,0 +1,32 @@
+# Supervision : Prometheus (collecte) + Grafana (tableau de bord).
+# A utiliser EN PLUS du fichier principal :
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up --build
+#
+#   Prometheus : http://localhost:9090   (onglet Alerts : regles d'alerte)
+#   Grafana    : http://localhost:3001   (tableau de bord "SafeVision AI - Supervision")
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    depends_on:
+      - backend
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - "3001:3000"
+    environment:
+      # Demo locale : acces direct sans mot de passe
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
