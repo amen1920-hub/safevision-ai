@@ -351,16 +351,13 @@ scène en `train`, `valid` et `test`. Les images extraites d'une même vidéo re
 
 ## Limites connues
 
-- **`Gloves`** est quasiment indétectable (rappel 0,07, AP50 0,11 sur le test) : objets petits et peu
-  nombreux dans le jeu de données.
-- Environ **un tiers** des `NO-Mask` et des `NO-Safety Vest` ne sont pas détectés : l'alerte ne se
-  déclenche pas dans ces cas.
-- Le jeu de test ne contient que **55 images** (11 masques seulement) : un écart de quelques points est dans
-  le bruit statistique.
+## Limites connues
+
+- **`Gloves`** est quasiment indétectable (rappel 0,07) : objets petits et peu nombreux.
+- Environ **un tiers** des `NO-Mask` et des `NO-Safety Vest` ne sont pas détectés.
+- Le jeu de test ne contient que **55 images** : un écart de quelques points est dans le bruit statistique.
+- **CD et CT non intégrés** ; pas de Dockerfile d'entraînement, de registry Docker ni de stratégie de rollback.
 - Le remote DVC est un **Google Drive privé** : seules les personnes autorisées peuvent faire `dvc pull`.
-
--CD et CT non intégrés ; pas de Dockerfile d'entraînement, de registry Docker ni de stratégie de rollback.
-
 
 ## Auteurs
 
