@@ -359,6 +359,8 @@ scène en `train`, `valid` et `test`. Les images extraites d'une même vidéo re
   le bruit statistique.
 - Le remote DVC est un **Google Drive privé** : seules les personnes autorisées peuvent faire `dvc pull`.
 
+-CD et CT non intégrés ; pas de Dockerfile d'entraînement, de registry Docker ni de stratégie de rollback.
+
 
 ## Auteurs
 
