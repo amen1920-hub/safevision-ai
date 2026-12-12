@@ -357,12 +357,8 @@ scène en `train`, `valid` et `test`. Les images extraites d'une même vidéo re
   déclenche pas dans ces cas.
 - Le jeu de test ne contient que **55 images** (11 masques seulement) : un écart de quelques points est dans
   le bruit statistique.
-- La page **Modèle** de l'interface affiche les métriques de validation (mAP@50 de 0,626) ; le test donne 0,657.
-- **CD et CT non intégrés** ; pas de Dockerfile d'entraînement, de registry Docker ni de stratégie de rollback.
 - Le remote DVC est un **Google Drive privé** : seules les personnes autorisées peuvent faire `dvc pull`.
-- La détection de dérive porte sur des mesures calculées (luminosité, taille, confiance...), pas sur les pixels.
-- Les alertes par e-mail, la page d'analyse et le réglage des seuils depuis l'interface ne sont pas
-  implémentés.
+
 
 ## Auteurs
 
